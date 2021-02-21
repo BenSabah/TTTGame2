@@ -5,8 +5,15 @@ using System.Drawing;
 internal class Pattern : IEquatable<Pattern>
 {
 
-    private static Pattern LINE_PATTERN = new Pattern("Horizontal", 0, 0, 1, 0, 2, 0);
-    private static Pattern SLASH_PATTERN = new Pattern("Slash", 0, 0, 1, 1, 2, 2);
+    private static readonly Tuple<string, int, int, int, int> mirrorHorizontallyMatrix = new Tuple<string, int, int, int, int>("mirror horizontally", 1, 0, 0, -1);
+    private static readonly Tuple<string, int, int, int, int> mirrorVerticallyMatrix = new Tuple<string, int, int, int, int>("mirror vertically", -1, 0, 0, 1);
+    private static readonly Tuple<string, int, int, int, int> rotateOneQuarterMatrix = new Tuple<string, int, int, int, int>("90° CW", 0, -1, 1, 0);
+    private static readonly Tuple<string, int, int, int, int> rotateTwoQuarterMatrix = new Tuple<string, int, int, int, int>("180° CW", -1, 0, 0, -1);
+    private static readonly Tuple<string, int, int, int, int> rotateThreeQuarterMatrix = new Tuple<string, int, int, int, int>("90° CCW", 0, 1, -1, 0);
+
+    private static readonly Pattern LINE_PATTERN = new Pattern("Horizontal", 0, 0, 1, 0, 2, 0);
+    private static readonly Pattern SLASH_PATTERN = new Pattern("Slash", 0, 0, 1, 1, 2, 2);
+    private static readonly HashSet<Pattern> DEFAULT_PATTERNS = BuildDefaultPatterns();
 
     private string patternName;
     private HashSet<Point> points = new HashSet<Point>();
@@ -55,10 +62,22 @@ internal class Pattern : IEquatable<Pattern>
         return $"{patternName} - {s}";
     }
 
-    // we return 0 so that the pattern comperator will us the equals method.
-    public override int GetHashCode() { return 0; }
+    public override int GetHashCode()
+    {
+        int hash = 0;
+        foreach (Point p in points)
+        {
+            hash ^= p.GetHashCode();
+        }
+        return hash;
+    }
 
     public static HashSet<Pattern> GetDefaultPattern()
+    {
+        return DEFAULT_PATTERNS;
+    }
+
+    private static HashSet<Pattern> BuildDefaultPatterns()
     {
         HashSet<Pattern> allPatternPermutations = new HashSet<Pattern>();
 
@@ -121,11 +140,6 @@ internal class Pattern : IEquatable<Pattern>
         return patterns;
     }
 
-    private static readonly Tuple<string, int, int, int, int> mirrorHorizontallyMatrix = new Tuple<string, int, int, int, int>("mirror horizontally", 1, 0, 0, -1);
-    private static readonly Tuple<string, int, int, int, int> mirrorVerticallyMatrix = new Tuple<string, int, int, int, int>("nirror vertically", -1, 0, 0, 1);
-    private static readonly Tuple<string, int, int, int, int> rotateOneQuarterMatrix = new Tuple<string, int, int, int, int>("90° CW", 0, -1, 1, 0);
-    private static readonly Tuple<string, int, int, int, int> rotateTwoQuarterMatrix = new Tuple<string, int, int, int, int>("180° CW", -1, 0, 0, -1);
-    private static readonly Tuple<string, int, int, int, int> rotateThreeQuarterMatrix = new Tuple<string, int, int, int, int>("90° CCW", 0, 1, -1, 0);
     private static Pattern RotatePattern(Pattern pattern, Tuple<string, int, int, int, int> rotationMatrix)
     {
         HashSet<Point> RotatedPoints = new HashSet<Point>();

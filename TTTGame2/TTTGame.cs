@@ -14,7 +14,13 @@ using System.Text;
 
 public class TTTGame
 {
-    public const int BOARD_SIZE = 3;
+    public const int MIN_SIZE = 3;
+    public const int MAX_SIZE = 10;
+    public const int DEFAULT_SIZE = 3;
+
+    public int BoardWidth { get; private set; }
+    public int BoardHeight { get; private set; }
+
     public enum Player
     {
         X, O, NONE
@@ -29,24 +35,43 @@ public class TTTGame
     private Player currentPlayer;
     private Player[,] gameTable;
 
-    public TTTGame()
+    public TTTGame() : this(DEFAULT_SIZE, DEFAULT_SIZE)
     {
+    }
+
+    public TTTGame(int width, int height)
+    {
+        SetBoardSize(width, height);
+    }
+
+    public void SetBoardSize(int width, int height)
+    {
+        if (width < MIN_SIZE || width > MAX_SIZE)
+        {
+            throw new ArgumentOutOfRangeException(nameof(width), string.Format("Width must be between {0} and {1}.", MIN_SIZE, MAX_SIZE));
+        }
+        if (height < MIN_SIZE || height > MAX_SIZE)
+        {
+            throw new ArgumentOutOfRangeException(nameof(height), string.Format("Height must be between {0} and {1}.", MIN_SIZE, MAX_SIZE));
+        }
+
+        BoardWidth = width;
+        BoardHeight = height;
         ResetGame();
     }
 
     public void ResetGame()
     {
         winIndices = null;
-        gameTable = null;
         gameOver = false;
         winner = Player.NONE;
         currentPlayer = Player.X;
-        gameTable = new Player[BOARD_SIZE, BOARD_SIZE];
+        gameTable = new Player[BoardWidth, BoardHeight];
 
         // Set the player's game table.
-        for (int y = 0; y < BOARD_SIZE; y++)
+        for (int y = 0; y < BoardHeight; y++)
         {
-            for (int x = 0; x < BOARD_SIZE; x++)
+            for (int x = 0; x < BoardWidth; x++)
             {
                 SetPosition(x, y, Player.NONE);
             }
@@ -74,21 +99,17 @@ public class TTTGame
 
     public bool IsGameFinished()
     {
-        // check if game already ended.
-        if (gameOver || isAllOccupied())
+        if (gameOver)
         {
-            winner = Player.NONE;
-            gameOver = true;
-
             return true;
         }
 
         HashSet<Pattern> patterns = Pattern.GetDefaultPattern();
         HashSet<Point> winningIndicesSet = new HashSet<Point>();
 
-        for (int y = 0; y < BOARD_SIZE; y++)
+        for (int y = 0; y < BoardHeight; y++)
         {
-            for (int x = 0; x < BOARD_SIZE; x++)
+            for (int x = 0; x < BoardWidth; x++)
             {
                 foreach (Pattern pattern in patterns)
                 {
@@ -97,10 +118,7 @@ public class TTTGame
                         Pattern movedPattern = Pattern.addXYToCurrentPattern(pattern, x, y);
                         HashSet<Point> indices = movedPattern.GetPoints();
 
-                        bool isXWon = areAllIndicesFullyOccupied(indices, Player.X);
-                        bool isOWon = areAllIndicesFullyOccupied(indices, Player.O);
-
-                        if (isXWon || isOWon)
+                        if (areAllIndicesFullyOccupied(indices, Player.X) || areAllIndicesFullyOccupied(indices, Player.O))
                         {
                             winningIndicesSet.UnionWith(indices);
                         }
@@ -117,19 +135,24 @@ public class TTTGame
             gameOver = true;
             return true;
         }
-        else
+
+        if (isAllOccupied())
         {
-            return false;
+            winner = Player.NONE;
+            gameOver = true;
+            return true;
         }
+
+        return false;
     }
 
     private bool isAllOccupied()
     {
-        for (int y = 0; y < BOARD_SIZE; y++)
+        for (int y = 0; y < BoardHeight; y++)
         {
-            for (int x = 0; x < BOARD_SIZE; x++)
+            for (int x = 0; x < BoardWidth; x++)
             {
-                if (!IsOccupied(y, x))
+                if (!IsOccupied(x, y))
                 {
                     return false;
                 }
@@ -159,7 +182,7 @@ public class TTTGame
             int calcX = x + point.X;
             int calcY = y + point.Y;
 
-            if (calcX < 0 || calcY < 0 || calcX >= BOARD_SIZE || calcY >= BOARD_SIZE)
+            if (calcX < 0 || calcY < 0 || calcX >= BoardWidth || calcY >= BoardHeight)
             {
                 return false;
             }
@@ -171,11 +194,6 @@ public class TTTGame
     private bool IsOccupied(int x, int y)
     {
         return GetPosition(x, y) != Player.NONE;
-    }
-
-    private bool IsSamePlayer(int x1, int y1, int x2, int y2)
-    {
-        return GetPosition(x1, y1) == GetPosition(x2, y2);
     }
 
     // Return the player's enum if asked.
@@ -199,9 +217,9 @@ public class TTTGame
     public Player GetPlayerInIndex(int x, int y)
     {
         // Check if valid indexes.
-        if (x < 0 || x >= BOARD_SIZE || y < 0 || y >= BOARD_SIZE)
+        if (x < 0 || x >= BoardWidth || y < 0 || y >= BoardHeight)
         {
-            throw new ArgumentOutOfRangeException(string.Format("Index ({0},{1}), doesn't exist", x, y));
+            throw new ArgumentOutOfRangeException(null, string.Format("Index ({0},{1}), doesn't exist", x, y));
         }
         return GetPosition(x, y);
     }
@@ -221,11 +239,11 @@ public class TTTGame
     public string GetCurrentTable()
     {
         StringBuilder sb = new StringBuilder();
-        for (int y = 0; y < BOARD_SIZE; y++)
+        for (int y = 0; y < BoardHeight; y++)
         {
             sb.Append('|');
 
-            for (int x = 0; x < BOARD_SIZE; x++)
+            for (int x = 0; x < BoardWidth; x++)
             {
                 switch (GetPosition(x, y))
                 {
@@ -244,7 +262,7 @@ public class TTTGame
             }
             sb.Append("\n");
         }
-        sb.Append("_______");
+        sb.Append(new string('_', BoardWidth * 2 + 1));
         return sb.ToString();
     }
 
@@ -260,7 +278,7 @@ public class TTTGame
         if (gameOver) return false;
 
         // Check if valid indexes.
-        if (x < 0 || x >= BOARD_SIZE || y < 0 || y >= BOARD_SIZE) return false;
+        if (x < 0 || x >= BoardWidth || y < 0 || y >= BoardHeight) return false;
 
         // Check if empty cell.
         if (GetPosition(x, y) != Player.NONE) return false;
