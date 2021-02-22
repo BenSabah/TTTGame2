@@ -5,21 +5,21 @@
 <h1 align="center">TTTGame2</h1>
 
 <p align="center">
-  A lightweight Windows Tic-Tac-Toe desktop game (WinForms, .NET Framework 4.6.1) featuring both a clickable graphical board and reusable pattern-based game logic.
+  A lightweight Windows Tic-Tac-Toe desktop game (WinForms, .NET Framework 4.8) featuring both a clickable graphical board and reusable pattern-based game logic.
 </p>
 
 ## Features
 
-- **Classic 3×3 Tic-Tac-Toe** — Two-player turn-based gameplay (**X** vs **O**) with instant win and draw detection.
-- **Pattern-Based Win Checking** — Detects horizontal, vertical, and diagonal winning combinations and tracks the winning cell indices.
-- **Desktop GUI** — Clean, fixed-size Windows Forms interface built directly on top of the core `TTTGame` engine.
-- **Reusable Game Core** — Includes both GUI (`GuiTTTGame`) and console/ASCII (`AsciiTTTGame`) front-end classes sharing the same `TTTGame` and `Pattern` logic.
+- **Configurable Board Size** — Choose any grid size from **3×3** (default) up to **10×10**, with independent **Width** and **Height** controls right in the top bar.
+- **Pattern-Based Win Checking** — Detects 3-in-a-row horizontal, vertical, and diagonal winning combinations on any board size (including last-move wins) and highlights the winning cells in red.
+- **Dynamic Desktop GUI** — Windows Forms interface that automatically resizes the grid, cells, font size, and window to fit the selected board dimensions, with full English UI text.
+- **Reusable Game Core** — Includes both GUI (`GuiTTTGame`) and console/ASCII (`AsciiTTTGame`) front-end classes sharing the same cached `TTTGame` and `Pattern` logic.
 - **Instant Reset** — Start a fresh round cleanly at any time with full board and state reset.
 
 ## Requirements
 
 - **OS:** Windows
-- **Runtime:** [.NET Framework 4.6.1](https://dotnet.microsoft.com/download/dotnet-framework) (or newer 4.x pre-installed on Windows 10/11)
+- **Runtime:** [.NET Framework 4.8](https://dotnet.microsoft.com/download/dotnet-framework/net48) (pre-installed on modern Windows 10/11)
 
 ## Building from Source
 
