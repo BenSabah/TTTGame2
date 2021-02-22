@@ -45,10 +45,10 @@
             // 
             this.resetButton.Location = new System.Drawing.Point(13, 271);
             this.resetButton.Name = "resetButton";
-            this.resetButton.RightToLeft = System.Windows.Forms.RightToLeft.Yes;
+            this.resetButton.RightToLeft = System.Windows.Forms.RightToLeft.No;
             this.resetButton.Size = new System.Drawing.Size(252, 45);
             this.resetButton.TabIndex = 9;
-            this.resetButton.Text = "איפוס";
+            this.resetButton.Text = "Reset";
             this.resetButton.UseVisualStyleBackColor = true;
             this.resetButton.Click += new System.EventHandler(this.resetButton_Click);
             // 

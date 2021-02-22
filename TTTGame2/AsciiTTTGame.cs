@@ -8,15 +8,34 @@ namespace TTTGame2
         public static void Main2(string[] args)
         {
             // Setting up the game.
-            TTTGame curGame = new TTTGame();
-            Console.WriteLine("This is a new TTT game");
+            int width = TTTGame.DEFAULT_SIZE;
+            int height = TTTGame.DEFAULT_SIZE;
+            Console.WriteLine($"This is a new TTT game (default {TTTGame.DEFAULT_SIZE}x{TTTGame.DEFAULT_SIZE}, range {TTTGame.MIN_SIZE}-{TTTGame.MAX_SIZE})");
+            Console.Write("Enter width (Enter for default): ");
+            string widthInput = Console.ReadLine();
+            if (!string.IsNullOrWhiteSpace(widthInput) && (!int.TryParse(widthInput, out width) || width < TTTGame.MIN_SIZE || width > TTTGame.MAX_SIZE))
+            {
+                width = TTTGame.DEFAULT_SIZE;
+            }
+            Console.Write("Enter height (Enter for default): ");
+            string heightInput = Console.ReadLine();
+            if (!string.IsNullOrWhiteSpace(heightInput) && (!int.TryParse(heightInput, out height) || height < TTTGame.MIN_SIZE || height > TTTGame.MAX_SIZE))
+            {
+                height = TTTGame.DEFAULT_SIZE;
+            }
+
+            TTTGame curGame = new TTTGame(width, height);
+            Console.WriteLine($"Started {width}x{height} board.");
 
             while (!curGame.IsGameFinished())
             {
                 // Ask for index to place player sign.
                 Console.WriteLine("its " + curGame.GetCurrentPlayer() + " turn, please type position: ");
-                int.TryParse(Console.ReadLine(), out int x);
-                int.TryParse(Console.ReadLine(), out int y);
+                if (!int.TryParse(Console.ReadLine(), out int x) || !int.TryParse(Console.ReadLine(), out int y))
+                {
+                    Console.WriteLine("invalid input, please enter two numbers.");
+                    continue;
+                }
 
                 // try to place the sign and respond if not available.
                 if (!curGame.TryToPlacePiece(x, y))
@@ -35,7 +54,7 @@ namespace TTTGame2
 
         private static string GetWinnerString(Player winner)
         {
-            return (winner == Player.NONE) ? "תיקו !" : string.Format("המנצח הוא {0}!", winner);
+            return (winner == Player.NONE) ? "It's a draw!" : string.Format("{0} wins!", winner);
         }
     }
 }
