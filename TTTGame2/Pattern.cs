@@ -11,9 +11,7 @@ internal class Pattern : IEquatable<Pattern>
     private static readonly Tuple<string, int, int, int, int> rotateTwoQuarterMatrix = new Tuple<string, int, int, int, int>("180° CW", -1, 0, 0, -1);
     private static readonly Tuple<string, int, int, int, int> rotateThreeQuarterMatrix = new Tuple<string, int, int, int, int>("90° CCW", 0, 1, -1, 0);
 
-    private static readonly Pattern LINE_PATTERN = new Pattern("Horizontal", 0, 0, 1, 0, 2, 0);
-    private static readonly Pattern SLASH_PATTERN = new Pattern("Slash", 0, 0, 1, 1, 2, 2);
-    private static readonly HashSet<Pattern> DEFAULT_PATTERNS = BuildDefaultPatterns();
+    private static readonly Dictionary<int, HashSet<Pattern>> cachedPatterns = new Dictionary<int, HashSet<Pattern>>();
 
     private string patternName;
     private HashSet<Point> points = new HashSet<Point>();
@@ -74,18 +72,35 @@ internal class Pattern : IEquatable<Pattern>
 
     public static HashSet<Pattern> GetDefaultPattern()
     {
-        return DEFAULT_PATTERNS;
+        return GetDefaultPattern(TTTGame.DEFAULT_SIZE);
     }
 
-    private static HashSet<Pattern> BuildDefaultPatterns()
+    public static HashSet<Pattern> GetDefaultPattern(int winLength)
     {
+        if (!cachedPatterns.TryGetValue(winLength, out HashSet<Pattern> patterns))
+        {
+            patterns = BuildDefaultPatterns(winLength);
+            cachedPatterns[winLength] = patterns;
+        }
+        return patterns;
+    }
+
+    private static HashSet<Pattern> BuildDefaultPatterns(int winLength)
+    {
+        List<Point> linePoints = new List<Point>(winLength);
+        List<Point> slashPoints = new List<Point>(winLength);
+        for (int i = 0; i < winLength; i++)
+        {
+            linePoints.Add(new Point(i, 0));
+            slashPoints.Add(new Point(i, i));
+        }
+
+        Pattern linePattern = new Pattern("Horizontal", linePoints);
+        Pattern slashPattern = new Pattern("Slash", slashPoints);
+
         HashSet<Pattern> allPatternPermutations = new HashSet<Pattern>();
-
-        HashSet<Pattern> linePatterns = GetAllPermutations(LINE_PATTERN);
-        allPatternPermutations.UnionWith(linePatterns);
-
-        HashSet<Pattern> slashPatterns = GetAllPermutations(SLASH_PATTERN);
-        allPatternPermutations.UnionWith(slashPatterns);
+        allPatternPermutations.UnionWith(GetAllPermutations(linePattern));
+        allPatternPermutations.UnionWith(GetAllPermutations(slashPattern));
 
         return allPatternPermutations;
     }

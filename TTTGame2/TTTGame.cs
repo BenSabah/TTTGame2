@@ -20,6 +20,7 @@ public class TTTGame
 
     public int BoardWidth { get; private set; }
     public int BoardHeight { get; private set; }
+    public int WinLength { get; private set; }
 
     public enum Player
     {
@@ -35,16 +36,27 @@ public class TTTGame
     private Player currentPlayer;
     private Player[,] gameTable;
 
-    public TTTGame() : this(DEFAULT_SIZE, DEFAULT_SIZE)
+    public TTTGame() : this(DEFAULT_SIZE, DEFAULT_SIZE, DEFAULT_SIZE)
     {
     }
 
-    public TTTGame(int width, int height)
+    public TTTGame(int width, int height) : this(width, height, DEFAULT_SIZE)
     {
-        SetBoardSize(width, height);
+    }
+
+    public TTTGame(int width, int height, int winLength)
+    {
+        SetBoardSize(width, height, winLength);
     }
 
     public void SetBoardSize(int width, int height)
+    {
+        int maxWin = Math.Max(width, height);
+        int winLength = Math.Min(Math.Max(DEFAULT_SIZE, MIN_SIZE), maxWin);
+        SetBoardSize(width, height, winLength);
+    }
+
+    public void SetBoardSize(int width, int height, int winLength)
     {
         if (width < MIN_SIZE || width > MAX_SIZE)
         {
@@ -54,9 +66,15 @@ public class TTTGame
         {
             throw new ArgumentOutOfRangeException(nameof(height), string.Format("Height must be between {0} and {1}.", MIN_SIZE, MAX_SIZE));
         }
+        int maxWin = Math.Max(width, height);
+        if (winLength < MIN_SIZE || winLength > maxWin)
+        {
+            throw new ArgumentOutOfRangeException(nameof(winLength), string.Format("Win length must be between {0} and {1}.", MIN_SIZE, maxWin));
+        }
 
         BoardWidth = width;
         BoardHeight = height;
+        WinLength = winLength;
         ResetGame();
     }
 
@@ -104,7 +122,7 @@ public class TTTGame
             return true;
         }
 
-        HashSet<Pattern> patterns = Pattern.GetDefaultPattern();
+        HashSet<Pattern> patterns = Pattern.GetDefaultPattern(WinLength);
         HashSet<Point> winningIndicesSet = new HashSet<Point>();
 
         for (int y = 0; y < BoardHeight; y++)

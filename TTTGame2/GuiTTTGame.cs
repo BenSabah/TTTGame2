@@ -18,6 +18,7 @@ namespace TTTGame2
         private Panel boardPanel;
         private NumericUpDown widthInput;
         private NumericUpDown heightInput;
+        private NumericUpDown winLengthInput;
         private Button startButton;
         private Color buttonBaseColor;
         private string resetButtonText;
@@ -49,7 +50,7 @@ namespace TTTGame2
             boardPanel = new Panel();
             Controls.Add(boardPanel);
 
-            BuildBoard(TTTGame.DEFAULT_SIZE, TTTGame.DEFAULT_SIZE);
+            BuildBoard(TTTGame.DEFAULT_SIZE, TTTGame.DEFAULT_SIZE, TTTGame.DEFAULT_SIZE);
         }
 
         private void BuildSizeControls()
@@ -73,8 +74,7 @@ namespace TTTGame2
             Label heightLabel = new Label
             {
                 Text = "Height:",
-                AutoSize = true,
-                Location = new Point(widthInput.Right + 8, PaddingPx + 5)
+                AutoSize = true
             };
 
             heightInput = new NumericUpDown
@@ -82,16 +82,31 @@ namespace TTTGame2
                 Minimum = TTTGame.MIN_SIZE,
                 Maximum = TTTGame.MAX_SIZE,
                 Value = TTTGame.DEFAULT_SIZE,
-                Width = 46,
-                Location = new Point(heightLabel.Right - 40, PaddingPx + 2)
+                Width = 46
             };
+
+            Label winLabel = new Label
+            {
+                Text = "Win:",
+                AutoSize = true
+            };
+
+            winLengthInput = new NumericUpDown
+            {
+                Minimum = TTTGame.MIN_SIZE,
+                Maximum = TTTGame.DEFAULT_SIZE,
+                Value = TTTGame.DEFAULT_SIZE,
+                Width = 46
+            };
+
+            widthInput.ValueChanged += boardDimension_ValueChanged;
+            heightInput.ValueChanged += boardDimension_ValueChanged;
 
             startButton = new Button
             {
                 Text = "Start",
                 Width = 60,
-                Height = 25,
-                Location = new Point(heightInput.Right + 8, PaddingPx + 1)
+                Height = 25
             };
             startButton.Click += startButton_Click;
 
@@ -99,6 +114,8 @@ namespace TTTGame2
             Controls.Add(widthInput);
             Controls.Add(heightLabel);
             Controls.Add(heightInput);
+            Controls.Add(winLabel);
+            Controls.Add(winLengthInput);
             Controls.Add(startButton);
 
             // Lay out horizontally after controls are added so PreferredWidth is accurate.
@@ -106,20 +123,33 @@ namespace TTTGame2
             widthInput.Location = new Point(widthLabel.Right + 4, PaddingPx + 2);
             heightLabel.Location = new Point(widthInput.Right + 10, PaddingPx + 5);
             heightInput.Location = new Point(heightLabel.Right + 4, PaddingPx + 2);
-            startButton.Location = new Point(heightInput.Right + 10, PaddingPx + 1);
+            winLabel.Location = new Point(heightInput.Right + 10, PaddingPx + 5);
+            winLengthInput.Location = new Point(winLabel.Right + 4, PaddingPx + 2);
+            startButton.Location = new Point(winLengthInput.Right + 10, PaddingPx + 1);
             AcceptButton = startButton;
+        }
+
+        private void boardDimension_ValueChanged(object sender, EventArgs e)
+        {
+            int maxWin = Math.Max((int)widthInput.Value, (int)heightInput.Value);
+            winLengthInput.Maximum = maxWin;
+            if (winLengthInput.Value > maxWin)
+            {
+                winLengthInput.Value = maxWin;
+            }
         }
 
         private void startButton_Click(object sender, EventArgs e)
         {
             int width = (int)widthInput.Value;
             int height = (int)heightInput.Value;
-            BuildBoard(width, height);
+            int winLength = (int)winLengthInput.Value;
+            BuildBoard(width, height, winLength);
         }
 
-        private void BuildBoard(int width, int height)
+        private void BuildBoard(int width, int height, int winLength)
         {
-            curGame.SetBoardSize(width, height);
+            curGame.SetBoardSize(width, height, winLength);
 
             boardPanel.SuspendLayout();
             foreach (Control existing in boardPanel.Controls)

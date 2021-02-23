@@ -24,8 +24,17 @@ namespace TTTGame2
                 height = TTTGame.DEFAULT_SIZE;
             }
 
-            TTTGame curGame = new TTTGame(width, height);
-            Console.WriteLine($"Started {width}x{height} board.");
+            int maxWin = Math.Max(width, height);
+            int winLength = TTTGame.DEFAULT_SIZE;
+            Console.Write($"Enter win length ({TTTGame.MIN_SIZE}-{maxWin}, Enter for default {TTTGame.DEFAULT_SIZE}): ");
+            string winInput = Console.ReadLine();
+            if (!string.IsNullOrWhiteSpace(winInput) && (!int.TryParse(winInput, out winLength) || winLength < TTTGame.MIN_SIZE || winLength > maxWin))
+            {
+                winLength = TTTGame.DEFAULT_SIZE;
+            }
+
+            TTTGame curGame = new TTTGame(width, height, winLength);
+            Console.WriteLine($"Started {width}x{height} board ({winLength} in a row to win).");
 
             while (!curGame.IsGameFinished())
             {
