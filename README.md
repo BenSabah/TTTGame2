@@ -10,8 +10,8 @@
 
 ## Features
 
-- **Configurable Board Size** — Choose any grid size from **3×3** (default) up to **10×10**, with independent **Width** and **Height** controls right in the top bar.
-- **Pattern-Based Win Checking** — Detects 3-in-a-row horizontal, vertical, and diagonal winning combinations on any board size (including last-move wins) and highlights the winning cells in red.
+- **Configurable Board Size & Win Length** — Choose any grid size from **3×3** (default) up to **10×10** with independent **Width**, **Height**, and **Win** (in-a-row count, `3` up to `max(Width, Height)`) controls right in the top bar.
+- **Pattern-Based Win Checking** — Detects *N*-in-a-row horizontal, vertical, and diagonal winning combinations on any board size (including last-move wins) and highlights the winning cells in red.
 - **Dynamic Desktop GUI** — Windows Forms interface that automatically resizes the grid, cells, font size, and window to fit the selected board dimensions, with full English UI text.
 - **Reusable Game Core** — Includes both GUI (`GuiTTTGame`) and console/ASCII (`AsciiTTTGame`) front-end classes sharing the same cached `TTTGame` and `Pattern` logic.
 - **Instant Reset** — Start a fresh round cleanly at any time with full board and state reset.
@@ -33,4 +33,16 @@
 
 ```powershell
 msbuild TTTGame2.sln /p:Configuration=Release /p:Platform="Any CPU"
+```
+
+## Releases (CI/CD)
+
+This repository uses GitHub Actions ([`.github/workflows/release.yml`](.github/workflows/release.yml)):
+
+- Triggering **workflow_dispatch** builds `TTTGame2.exe` in **Release** mode and uploads it as a workflow artifact.
+- Pushing an annotated version tag matching `v*` (for example `v1.0.0`) builds `TTTGame2.exe` and publishes a GitHub Release with generated release notes:
+
+```powershell
+git tag -a v1.0.0 -m "v1.0.0: Initial release"
+git push github v1.0.0
 ```
