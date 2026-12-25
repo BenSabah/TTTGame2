@@ -21,6 +21,11 @@
 - **OS:** Windows
 - **Runtime:** [.NET Framework 4.8](https://dotnet.microsoft.com/download/dotnet-framework/net48) (pre-installed on modern Windows 10/11)
 
+## Download & Run
+
+1. Go to the [Releases](https://github.com/BenSabah/TTTGame2/releases) page and download `TTTGame2.exe`.
+2. Run `TTTGame2.exe` directly — no installation required.
+
 ## Building from Source
 
 ### Visual Studio
