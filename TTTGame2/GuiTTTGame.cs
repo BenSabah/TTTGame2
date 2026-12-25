@@ -16,6 +16,7 @@ namespace TTTGame2
 
         private RadioButton[,] buttons;
         private Panel boardPanel;
+        private Font cellFont;
         private NumericUpDown widthInput;
         private NumericUpDown heightInput;
         private NumericUpDown winLengthInput;
@@ -162,6 +163,9 @@ namespace TTTGame2
             int cellSize = maxDim <= 5 ? MaxCellPx : Math.Max(MinCellPx, 520 / maxDim);
             float fontSize = cellSize >= 70 ? 20f : (cellSize >= 56 ? 16f : 13f);
 
+            cellFont?.Dispose();
+            cellFont = new Font(Font.FontFamily, fontSize, FontStyle.Bold);
+
             int gridWidth = width * cellSize + (width - 1) * CellGapPx;
             int gridHeight = height * cellSize + (height - 1) * CellGapPx;
             int minFormContentWidth = startButton.Right + PaddingPx;
@@ -178,7 +182,7 @@ namespace TTTGame2
                         Size = new Size(cellSize, cellSize),
                         Location = new Point(x * (cellSize + CellGapPx), y * (cellSize + CellGapPx)),
                         TextAlign = ContentAlignment.MiddleCenter,
-                        Font = new Font(Font.FontFamily, fontSize, FontStyle.Bold),
+                        Font = cellFont,
                         UseVisualStyleBackColor = true,
                         Tag = new Point(x, y)
                     };

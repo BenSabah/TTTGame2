@@ -131,14 +131,18 @@ public class TTTGame
             {
                 foreach (Pattern pattern in patterns)
                 {
-                    if (isPatternValid(pattern, x, y))
+                    HashSet<Point> basePoints = pattern.GetPoints();
+                    if (!isPatternValid(basePoints, x, y))
                     {
-                        Pattern movedPattern = Pattern.addXYToCurrentPattern(pattern, x, y);
-                        HashSet<Point> indices = movedPattern.GetPoints();
+                        continue;
+                    }
 
-                        if (areAllIndicesFullyOccupied(indices, Player.X) || areAllIndicesFullyOccupied(indices, Player.O))
+                    if (arePointsOccupiedBy(basePoints, x, y, Player.X) ||
+                        arePointsOccupiedBy(basePoints, x, y, Player.O))
+                    {
+                        foreach (Point p in basePoints)
                         {
-                            winningIndicesSet.UnionWith(indices);
+                            winningIndicesSet.Add(new Point(p.X + x, p.Y + y));
                         }
                     }
                 }
@@ -179,11 +183,11 @@ public class TTTGame
         return true;
     }
 
-    private bool areAllIndicesFullyOccupied(HashSet<Point> points, Player player)
+    private bool arePointsOccupiedBy(HashSet<Point> points, int offsetX, int offsetY, Player player)
     {
         foreach (Point point in points)
         {
-            if (gameTable[point.X, point.Y] != player)
+            if (gameTable[point.X + offsetX, point.Y + offsetY] != player)
             {
                 return false;
             }
@@ -192,9 +196,8 @@ public class TTTGame
         return true;
     }
 
-    private bool isPatternValid(Pattern pattern, int x, int y)
+    private bool isPatternValid(HashSet<Point> points, int x, int y)
     {
-        HashSet<Point> points = pattern.GetPoints();
         foreach (Point point in points)
         {
             int calcX = x + point.X;
