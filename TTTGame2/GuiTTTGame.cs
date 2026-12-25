@@ -87,7 +87,7 @@ namespace TTTGame2
 
             Label winLabel = new Label
             {
-                Text = "Win:",
+                Text = "In a row:",
                 AutoSize = true
             };
 

@@ -10,7 +10,7 @@
 
 ## Features
 
-- **Configurable Board Size & Win Length** — Choose any grid size from **3×3** (default) up to **10×10** with independent **Width**, **Height**, and **Win** (in-a-row count, `3` up to `max(Width, Height)`) controls right in the top bar.
+- **Configurable Board Size & Win Length** — Choose any grid size from **3×3** (default) up to **10×10** with independent **Width**, **Height**, and **In a row** (`3` up to `max(Width, Height)`) controls right in the top bar.
 - **Pattern-Based Win Checking** — Detects *N*-in-a-row horizontal, vertical, and diagonal winning combinations on any board size (including last-move wins) and highlights the winning cells in red.
 - **Dynamic Desktop GUI** — Windows Forms interface that automatically resizes the grid, cells, font size, and window to fit the selected board dimensions, with full English UI text.
 - **Reusable Game Core** — Includes both GUI (`GuiTTTGame`) and console/ASCII (`AsciiTTTGame`) front-end classes sharing the same cached `TTTGame` and `Pattern` logic.
