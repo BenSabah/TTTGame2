@@ -1,6 +1,8 @@
-<p align="center">
-  <img src="Assets/app.png" alt="TTTGame2 Icon" width="128" height="128" />
-</p>
+<div align="center">
+
+![TTTGame2 Icon](Assets/logo.png)
+
+</div>
 
 <h1 align="center">TTTGame2</h1>
 

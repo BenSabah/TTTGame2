@@ -49,7 +49,7 @@
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <PropertyGroup>
-    <ApplicationIcon>..\Assets\app.ico</ApplicationIcon>
+    <ApplicationIcon>..\Assets\icon.ico</ApplicationIcon>
   </PropertyGroup>
   <PropertyGroup>
     <StartupObject>
@@ -107,8 +107,8 @@
     <None Include="App.config" />
   </ItemGroup>
   <ItemGroup>
-    <Content Include="..\Assets\app.ico">
-      <Link>Assets\app.ico</Link>
+    <Content Include="..\Assets\icon.ico">
+      <Link>Assets\icon.ico</Link>
     </Content>
   </ItemGroup>
   <ItemGroup>
